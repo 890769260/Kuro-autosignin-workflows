@@ -1,4 +1,5 @@
 import requests
+import datetime
 from log import log_message
 
 # 获取游戏签到请求头
@@ -38,19 +39,18 @@ def getsignprize(gameheaders, gameId,serverId,roleId, userId):
     response = requests.post(urlqueryRecord, headers=headers, data=datasign)
     # 检查响应状态码
     if response.status_code != 200:
-        return (f"请求失败，状态码: {response.status_code}, 消息: {response.text}")
+        return f"奖励查询失败（HTTP {response.status_code}）"
     response_data = response.json()
     # 检查响应中的 code
-    if response_data.get("code") == 1511:
-        return "今日已签到"
     if response_data.get("code") != 200:
-        return (f"请求失败，响应代码: {response_data.get('code')}, 消息: {response_data.get('msg')}")
+        return f"奖励查询失败（{response_data.get('msg', '未知错误')}）"
     data = response_data["data"]
-    if isinstance(data, list) and len(data) > 0:
-        first_goods_name = data[0]["goodsName"]
-        return first_goods_name
-
-    return ("数据格式不正确或数据为空")
+    if isinstance(data, list):
+        today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)).strftime("%Y-%m-%d")
+        today_rewards = [r for r in data if str(r.get("sigInDate", "")).startswith(today)]
+        if today_rewards:
+            return "、".join(f"{r.get('goodsName', '?')} x{r.get('goodsNum', '?')}" for r in today_rewards)
+    return "今日奖励记录暂未返回"
 
 # 鸣潮签到
 def mingchaosignin(gameheaders, wwroleId, userId, month):
@@ -67,20 +67,15 @@ def mingchaosignin(gameheaders, wwroleId, userId, month):
     response = requests.post(urlsignin, headers=headers, data=datasign)
     # 检查响应状态码
     if response.status_code != 200:
-        return (f"请求失败，状态码: {response.status_code}, 消息: {response.text}")
+        return f"签到失败（HTTP {response.status_code}）"
     response_data = response.json()
     # 检查响应中的 code
-    if response_data.get("code") == 1511:
-        return "今日已签到"
-    if response_data.get("code") != 200:
-        return (f"请求失败，响应代码: {response_data.get('code')}, 消息: {response_data.get('msg')}")
-    # 如果成功，调用 getsignprize 获取奖品列表
-    try:
-        goods_names = getsignprize(gameheaders,3, "76402e5b20be2c39f095a152090afddc",wwroleId, userId)
-        return goods_names
-    except ValueError as e:
-        print(f"获取奖品失败: {e}")
-        return None
+    code = response_data.get("code")
+    if code not in (200, 1511):
+        return f"签到失败：{response_data.get('msg', '未知错误')}"
+    status = "签到成功" if code == 200 else "今日已签到"
+    reward = getsignprize(gameheaders, 3, "76402e5b20be2c39f095a152090afddc", wwroleId, userId)
+    return f"{status}；奖励：{reward}"
     
 #战双签到
 def zhanshuangsignin(eeeroleId, userId, month,gameheaders):
@@ -96,20 +91,15 @@ def zhanshuangsignin(eeeroleId, userId, month,gameheaders):
     response = requests.post(url, headers=headers, data=data)
     # 检查响应状态码
     if response.status_code != 200:
-        return (f"请求失败，状态码: {response.status_code}, 消息: {response.text}")
+        return f"签到失败（HTTP {response.status_code}）"
     response_data = response.json()
     # 检查响应中的 code
-    if response_data.get("code") == 1511:
-        return "今日已签到"
-    if response_data.get("code") != 200:
-        return (f"请求失败，响应代码: {response_data.get('code')}, 消息: {response_data.get('msg')}")
-    # 如果成功，调用 getsignprize 获取奖品列表
-    try:
-        goods_names = getsignprize(gameheaders,2, 1000,eeeroleId, userId)
-        return goods_names
-    except ValueError as e:
-        print(f"获取奖品失败: {e}")
-        return None
+    code = response_data.get("code")
+    if code not in (200, 1511):
+        return f"签到失败：{response_data.get('msg', '未知错误')}"
+    status = "签到成功" if code == 200 else "今日已签到"
+    reward = getsignprize(gameheaders, 2, 1000, eeeroleId, userId)
+    return f"{status}；奖励：{reward}"
 
 
 
@@ -120,20 +110,13 @@ def zhanshuangsignin(eeeroleId, userId, month,gameheaders):
 def ww_game_check_in(token, wwroleId, userId, month):
     log_message("开始鸣潮签到")
     gameheaders = getgameheaders(token)
-    gamemessage=mingchaosignin(gameheaders, wwroleId, userId, month)
-    if gamemessage:
-        
-        log_message("今天的奖励为：" + gamemessage)
-    else:
-        log_message("签到失败或没有奖励")
-    return gamemessage
+    result = mingchaosignin(gameheaders, wwroleId, userId, month)
+    log_message("鸣潮：" + result)
+    return result
 
 def eee_game_check_in(token, eeeroleId, userId, month):
     log_message("开始战双签到")
     gameheaders = getgameheaders(token)
-    gamemessage=zhanshuangsignin(eeeroleId, userId, month,gameheaders)
-    if gamemessage:
-        log_message("今天的奖励为：" + gamemessage)
-    else:
-        log_message("签到失败或没有奖励")
-    return gamemessage
+    result = zhanshuangsignin(eeeroleId, userId, month, gameheaders)
+    log_message("战双：" + result)
+    return result

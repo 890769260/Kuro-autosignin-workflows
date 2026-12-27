@@ -158,12 +158,10 @@ def bbssignin(bbsheaders):
 #库街区签到总函数
 def KuroBBS_sign_in(token, devcode,distinct_id):
     bbsheaders = getbbsheaders(token, devcode,distinct_id)
-    # 库街区签到
-    msg = ""
-    msg = msg+log_message(str(bbssignin(bbsheaders)))+"\n\n"
+    sign_result = str(bbssignin(bbsheaders))
+    log_message(sign_result)
     time.sleep(1)
     log_message("库街区签到完毕，开始点赞帖子")
-    msg = msg+"库街区签到完毕，开始点赞帖子\n\n"
 
     idlist = getbbsforum(bbsheaders)
     post_list = (idlist.get("data") or {}).get("postList") or []
@@ -174,16 +172,14 @@ def KuroBBS_sign_in(token, devcode,distinct_id):
     for postid, userid in post_user_pairs:
         getpostdetail(postid, bbsheaders)
         time.sleep(5)
-        msg += log_message("第"+str((i+1))+"个帖子" +likeposts(postid, userid,bbsheaders))+"\n\n"
+        log_message("第"+str((i+1))+"个帖子" +likeposts(postid, userid,bbsheaders))
         time.sleep(3)
         i += 1
         if i > 4:
             break
     # 转发帖子
     log_message("点赞完毕，开始转发帖子")
-    msg = msg+"点赞完毕，开始转发帖子\n\n"
     log_message(shareposts(bbsheaders))
-    msg = msg+shareposts(bbsheaders)+"\n\n"
 
     # 获取金币数量
     totalgoldheaders = gettotalgoldheaders(token,devcode,distinct_id)
@@ -191,12 +187,6 @@ def KuroBBS_sign_in(token, devcode,distinct_id):
     try:
         goldnum = gold["data"]["goldNum"]
         log_message("现在剩余："+str(goldnum)+"金币")
-        msg = msg+"现在剩余："+str(goldnum)+"金币\n\n"
     except KeyError:
-        gold = getTotalGold(totalgoldheaders)
         log_message("获取金币失败")
-        msg = msg+"获取金币失败\n\n"
-    
-
-    
-    return msg
+    return "库街区社区：" + sign_result

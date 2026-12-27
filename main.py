@@ -17,7 +17,7 @@ import os
 # DATA_PATH = FILE_PATH + '/config/data.json'
 
 def sign_in():
-    now = datetime.datetime.now()
+    now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)
     month = now.strftime("%m")
 
     # 从JSON文件中读取数据
@@ -28,7 +28,7 @@ def sign_in():
     # 从数据中获取用户数据列表
     users = json.loads(os.getenv("CONFIGS"))
     # checkpush = data['push']
-    server_message = ""
+    report_lines = [f"日期：{now.strftime('%Y-%m-%d')}"]
     for user in users:
         name = user['name']
         wwroleId = user['wwroleId']
@@ -40,21 +40,19 @@ def sign_in():
 
         log_message(name+"开始签到")
         # 鸣潮签到
-        server_message = server_message+now.strftime("%Y-%m-%d")+" "+name+"签到\n\n"
         if wwroleId != "":
-            server_message = server_message+"今天的奖励为："+ww_game_check_in(tokenraw, wwroleId, userId, month)+"\n\n"
+            report_lines.append("鸣潮：" + ww_game_check_in(tokenraw, wwroleId, userId, month))
         # 战双签到
         if eeeroleId != "":
-            server_message = server_message+"今天的奖励为："+eee_game_check_in(tokenraw, eeeroleId, userId, month)+"\n\n"
+            report_lines.append("战双：" + eee_game_check_in(tokenraw, eeeroleId, userId, month))
         time.sleep(1)
 
         # 库街区签到
-        server_message+=KuroBBS_sign_in(tokenraw, devcode,distinct_id)
-        server_message+=name+"签到结束"
+        report_lines.append(KuroBBS_sign_in(tokenraw, devcode, distinct_id))
         log_message(name+"签到结束")
         log_message("=====================================")
 
-    send_serverchan("库街区自动签到任务", server_message)
+    send_serverchan(f"库街区自动签到 {now.strftime('%Y-%m-%d')}", "\n\n".join(report_lines))
 
 if __name__ == "__main__":
     try:
