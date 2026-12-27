@@ -19,25 +19,21 @@ def get_ip_address():
 def gettotalgoldheaders(token,devcode,distinct_id):
     totalgoldheaders = {
         "Host": "api.kurobbs.com",
-        "source": "ios",
+        "source": "h5",
         "lang": "zh-Hans",
-        "User-Agent": "KuroGameBox/48 CFNetwork/1492.0.1 Darwin/23.3.0",
-        "Cookie": "user_token="+token,
-        "Ip": get_ip_address(),
-        "channelId": "1",
-        "channel": "appstore",
+        "User-Agent": "okhttp/3.10.0",
         "distinct_id": distinct_id,
-        "version": "2.2.0",
-        "Content-Length": "0",
+        "version": "1.0.9",
+        "versioncode": "1090",
         "devCode": devcode,
         "token": token,
-        "Connection": "keep-alive",
-        "Accept-Language": "zh-CN,zh-Hans;q=0.9",
-        "model": "iPhone15,2",
-        "osVersion": "17.3",
+        "countrycode": "CN",
+        "model": "2211133C",
+        "ip": "10.0.2.233",
+        "osversion": "h5",
         "Accept": "*/*",
         "Content-Type": "application/x-www-form-urlencoded; charset=utf-8",
-        "Accept-Encoding": "gzip, deflate, br"
+        "Accept-Encoding": "gzip"
     }
     return totalgoldheaders
         
@@ -45,25 +41,21 @@ def gettotalgoldheaders(token,devcode,distinct_id):
 def getbbsheaders(token, devcode,distinct_id):
     bbsheaders = {
         "Host": "api.kurobbs.com",
-        "source": "ios",
+        "source": "h5",
         "lang": "zh-Hans",
-        "User-Agent": "KuroGameBox/48 CFNetwork/1492.0.1 Darwin/23.3.0",
-        "Cookie": "user_token="+token,
-        "Ip": get_ip_address(),
-        "channelId": "1",
-        "channel": "appstore",
+        "User-Agent": "okhttp/3.10.0",
         "distinct_id": distinct_id,
-        "version": "2.2.0",
-        "Content-Length": "66",
+        "version": "1.0.9",
+        "versioncode": "1090",
         "devCode": devcode,
         "token": token,
-        "Connection": "keep-alive",
-        "Accept-Language": "zh-CN,zh-Hans;q=0.9",
-        "model": "iPhone15,2",
-        "osVersion": "17.3",
+        "countrycode": "CN",
+        "model": "2211133C",
+        "ip": "10.0.2.233",
+        "osversion": "h5",
         "Accept": "*/*",
         "Content-Type": "application/x-www-form-urlencoded; charset=utf-8",
-        "Accept-Encoding": "gzip, deflate, br"}
+        "Accept-Encoding": "gzip"}
     return bbsheaders
 
 #获取帖子列表
@@ -149,10 +141,14 @@ def bbssignin(bbsheaders):
 
     databbs = {
         "gameId": "2",
+        "geeTestData": "",
     }
     response = requests.post(urlbbssignin, headers=headers, data=databbs)
-    if response.json()["code"] == 200:
+    code = response.json().get("code")
+    if code == 200:
         return "签到成功"
+    elif code == 1511:
+        return "今日已签到"
     else:
         return response.text
     
@@ -170,8 +166,9 @@ def KuroBBS_sign_in(token, devcode,distinct_id):
     msg = msg+"库街区签到完毕，开始点赞帖子\n\n"
 
     idlist = getbbsforum(bbsheaders)
+    post_list = (idlist.get("data") or {}).get("postList") or []
     post_user_pairs = [(post["postId"], post["userId"])
-                    for post in idlist["data"]["postList"]]
+                    for post in post_list]
     i = 0
     #点赞5个帖子
     for postid, userid in post_user_pairs:

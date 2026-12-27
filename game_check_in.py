@@ -1,23 +1,24 @@
 import requests
 from log import log_message
-from bbs_sgin_in import get_ip_address
 
 # 获取游戏签到请求头
 def getgameheaders(token):
     gameheaders = {
         "Host": "api.kurobbs.com",
         "Accept": "application/json, text/plain, */*",
-        "Sec-Fetch-Site": "same-site",
-        "devCode": f"{get_ip_address()}, Mozilla/5.0 (iPhone; CPU iPhone OS 17_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) KuroGameBox/2.2.0",
-        "source": "ios",
-        "Accept-Language": "zh-CN,zh-Hans;q=0.9",
-        "Accept-Encoding": "gzip, deflate, br",
-        "Sec-Fetch-Mode": "cors",
+        "devcode": "2fba3859fe9bfe9099f2696b8648c2c6",
+        "source": "h5",
+        "Accept-Encoding": "gzip",
         "token": token,
-        "Origin": "https://web-static.kurobbs.com",
-        "Content-Length": "83",
-        "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) KuroGameBox/2.2.0",
-        "Connection": "keep-alive"
+        "version": "1.0.9",
+        "versioncode": "1090",
+        "osversion": "h5",
+        "countrycode": "CN",
+        "model": "2211133C",
+        "lang": "zh-Hans",
+        "ip": "10.0.2.233",
+        "Content-Type": "application/x-www-form-urlencoded; charset=utf-8",
+        "User-Agent": "okhttp/3.10.0"
     }
     return gameheaders
 
@@ -40,6 +41,8 @@ def getsignprize(gameheaders, gameId,serverId,roleId, userId):
         return (f"请求失败，状态码: {response.status_code}, 消息: {response.text}")
     response_data = response.json()
     # 检查响应中的 code
+    if response_data.get("code") == 1511:
+        return "今日已签到"
     if response_data.get("code") != 200:
         return (f"请求失败，响应代码: {response_data.get('code')}, 消息: {response_data.get('msg')}")
     data = response_data["data"]
@@ -67,6 +70,8 @@ def mingchaosignin(gameheaders, wwroleId, userId, month):
         return (f"请求失败，状态码: {response.status_code}, 消息: {response.text}")
     response_data = response.json()
     # 检查响应中的 code
+    if response_data.get("code") == 1511:
+        return "今日已签到"
     if response_data.get("code") != 200:
         return (f"请求失败，响应代码: {response_data.get('code')}, 消息: {response_data.get('msg')}")
     # 如果成功，调用 getsignprize 获取奖品列表
@@ -94,6 +99,8 @@ def zhanshuangsignin(eeeroleId, userId, month,gameheaders):
         return (f"请求失败，状态码: {response.status_code}, 消息: {response.text}")
     response_data = response.json()
     # 检查响应中的 code
+    if response_data.get("code") == 1511:
+        return "今日已签到"
     if response_data.get("code") != 200:
         return (f"请求失败，响应代码: {response_data.get('code')}, 消息: {response_data.get('msg')}")
     # 如果成功，调用 getsignprize 获取奖品列表
