@@ -10,6 +10,7 @@ import json
 from log import log_message
 from game_check_in import ww_game_check_in,eee_game_check_in
 from bbs_sgin_in import KuroBBS_sign_in
+from notify import send_serverchan
 import os
 
 # FILE_PATH = os.path.dirname(os.path.abspath(__file__))
@@ -53,10 +54,11 @@ def sign_in():
         log_message(name+"签到结束")
         log_message("=====================================")
 
-    
-    # if checkpush:
-    #     from push import push
-    #     push(server_message)
+    send_serverchan("库街区自动签到任务", server_message)
 
 if __name__ == "__main__":
-    sign_in()
+    try:
+        sign_in()
+    except Exception as exc:  # noqa: BLE001
+        send_serverchan("库街区自动签到任务失败", f"执行出错：{type(exc).__name__}，请查看 GitHub Actions 日志")
+        raise

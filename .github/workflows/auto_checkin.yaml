@@ -36,6 +36,7 @@ jobs:
         continue-on-error: true
         env:
           CONFIGS: ${{ secrets.CONFIGS }}
+          SERVER3_SEND_KEY: ${{ secrets.SERVER3_SEND_KEY }}
         run: |
           echo "任务在时间执行：$(date)"
           python main.py
